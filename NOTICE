@@ -1,0 +1,46 @@
+ch-atm-fx — CHGame demo for AtmFx
+=================================
+
+This demo uses the AtmFx library (the sibling `../AtmFx` library in the
+CHGame workspace), a CHGame port of ATMlib2FX. The music engine, compact FX
+stream format and song tooling come from ATMlib2FX (v1.2.4, upstream commit
+8074e8b).
+
+Acknowledgements
+----------------
+
+ATMlib2FX builds on ATMlib (https://github.com/T-arg/ATMlib) and Squawk
+(https://github.com/stg/Squawk), with contributions from Davey Taylor (STG),
+Delio Brignoli, Jay Garcia, and Joeri Gantois (JO3RI). This project would not
+be possible without the original ATM/ATMlib work by TEAM a.r.g., Davey Taylor
+(STG), Joeri Gantois (JO3RI), Delio Brignoli, and all other original ATMlib
+committers.
+
+Upstream ATMlib2FX project: https://github.com/FreezingSnail/ATMlib2FX
+
+Upstream ATMlib2FX copyright holders (see LICENSE):
+
+  Copyright (c) 2016, TEAM a.r.g.
+  Copyright (c) 2016, Davey Taylor
+  Copyright (c) 2016, Joeri Gantois
+
+The AtmFx CHGame port retains the upstream BSD-3-Clause terms and file-level
+provenance; its compiled output is linked into the firmware produced by this
+sketch. The upstream BSD-3-Clause license is reproduced in LICENSE and covers
+this repository's derivative work.
+
+CHGame handheld platform and board libraries:
+  https://github.com/bateske/CHGame
+
+Headless verification uses joyrider3774's CHGame emulator:
+  https://github.com/joyrider3774/chgame_emulator
+
+Demo scope: the sketch (ch-atm-fx.ino), rules and rendering (src/game.hpp,
+src/render.hpp), song pipeline tool (tools/stream2h.c), tests (tst/) and the
+two original song scores (src/songs/*.json) were written for the CHGame
+project in November 2026. The generated song table (src/songs.h) is produced
+from those scores with the upstream atm-music tool. The two flash songs are
+original works for this demo; src/songs.h is machine-generated and committed.
+
+The demo was originally developed outside version control in the CHGame
+area; this repository's initial commit preserves that work.

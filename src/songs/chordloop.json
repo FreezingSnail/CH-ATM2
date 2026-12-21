@@ -1,0 +1,184 @@
+{
+  "format": "atmlib-score",
+  "version": 1,
+  "id": "chordloop",
+  "clock": {
+    "tick_rate": 50,
+    "ticks_per_beat": 4,
+    "beats_per_bar": 4
+  },
+  "instruments": {
+    "lead": {
+      "voice": "pulse",
+      "volume": 84,
+      "duty": 96
+    },
+    "pad": {
+      "voice": "pulse",
+      "volume": 46,
+      "duty": 64
+    },
+    "bass": {
+      "voice": "pulse",
+      "volume": 80,
+      "duty": 192
+    },
+    "hat": {
+      "voice": "noise",
+      "volume": 34
+    },
+    "snare": {
+      "voice": "noise",
+      "volume": 58
+    }
+  },
+  "patterns": {
+    "lead": {
+      "ticks": 256,
+      "events": [
+        {"at": 0, "note": "E5", "duration": 8, "instrument": "lead"},
+        {"at": 8, "note": "A5", "duration": 8, "instrument": "lead"},
+        {"at": 16, "note": "G5", "duration": 8, "instrument": "lead"},
+        {"at": 24, "note": "E5", "duration": 4, "instrument": "lead"},
+        {"at": 28, "note": "G5", "duration": 4, "instrument": "lead"},
+        {"at": 32, "note": "F5", "duration": 8, "instrument": "lead"},
+        {"at": 40, "note": "A5", "duration": 8, "instrument": "lead"},
+        {"at": 48, "note": "C6", "duration": 8, "instrument": "lead"},
+        {"at": 56, "note": "A5", "duration": 8, "instrument": "lead"},
+        {"at": 64, "note": "G5", "duration": 8, "instrument": "lead"},
+        {"at": 72, "note": "E5", "duration": 8, "instrument": "lead"},
+        {"at": 80, "note": "D5", "duration": 8, "instrument": "lead"},
+        {"at": 88, "note": "E5", "duration": 8, "instrument": "lead"},
+        {"at": 96, "note": "B4", "duration": 8, "instrument": "lead"},
+        {"at": 104, "note": "D5", "duration": 8, "instrument": "lead"},
+        {"at": 112, "note": "G5", "duration": 8, "instrument": "lead"},
+        {"at": 120, "note": "D5", "duration": 8, "instrument": "lead"},
+        {"at": 128, "note": "E5", "duration": 8, "instrument": "lead"},
+        {"at": 136, "note": "A5", "duration": 8, "instrument": "lead"},
+        {"at": 144, "note": "A5", "duration": 8, "instrument": "lead"},
+        {"at": 152, "note": "F5", "duration": 8, "instrument": "lead"},
+        {"at": 160, "note": "E5", "duration": 8, "instrument": "lead"},
+        {"at": 168, "note": "C5", "duration": 8, "instrument": "lead"},
+        {"at": 176, "note": "D5", "duration": 8, "instrument": "lead"},
+        {"at": 184, "note": "B4", "duration": 8, "instrument": "lead"},
+        {"at": 192, "note": "C5", "duration": 8, "instrument": "lead"},
+        {"at": 200, "note": "E5", "duration": 8, "instrument": "lead"},
+        {"at": 208, "note": "F5", "duration": 8, "instrument": "lead"},
+        {"at": 216, "note": "A5", "duration": 4, "instrument": "lead"},
+        {"at": 220, "note": "C6", "duration": 4, "instrument": "lead"},
+        {"at": 224, "note": "B4", "duration": 8, "instrument": "lead"},
+        {"at": 232, "note": "D5", "duration": 8, "instrument": "lead"},
+        {"at": 240, "note": "A4", "duration": 16, "instrument": "lead"}
+      ],
+      "effects": [
+        {"at": 224, "type": "arpeggio", "offsets": [0, 7], "period": 2, "until": 256}
+      ]
+    },
+    "pad": {
+      "ticks": 256,
+      "events": [
+        {"at": 0, "note": "E4", "duration": 14, "instrument": "pad"},
+        {"at": 16, "note": "E4", "duration": 14, "instrument": "pad"},
+        {"at": 32, "note": "C5", "duration": 14, "instrument": "pad"},
+        {"at": 48, "note": "C5", "duration": 14, "instrument": "pad"},
+        {"at": 64, "note": "G4", "duration": 14, "instrument": "pad"},
+        {"at": 80, "note": "G4", "duration": 14, "instrument": "pad"},
+        {"at": 96, "note": "D5", "duration": 14, "instrument": "pad"},
+        {"at": 112, "note": "D5", "duration": 14, "instrument": "pad"},
+        {"at": 128, "note": "E4", "duration": 14, "instrument": "pad"},
+        {"at": 144, "note": "C5", "duration": 14, "instrument": "pad"},
+        {"at": 160, "note": "G4", "duration": 14, "instrument": "pad"},
+        {"at": 176, "note": "D5", "duration": 14, "instrument": "pad"},
+        {"at": 192, "note": "E4", "duration": 14, "instrument": "pad"},
+        {"at": 208, "note": "C5", "duration": 14, "instrument": "pad"},
+        {"at": 224, "note": "D5", "duration": 14, "instrument": "pad"},
+        {"at": 240, "note": "E4", "duration": 14, "instrument": "pad"}
+      ],
+      "commands": [
+        {"at": 224, "type": "set_volume", "value": 24},
+        {"at": 240, "type": "set_volume", "value": 24}
+      ]
+    },
+    "bass": {
+      "ticks": 256,
+      "events": [
+        {"at": 0, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 8, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 16, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 24, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 32, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 40, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 48, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 56, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 64, "note": "C3", "duration": 7, "instrument": "bass"},
+        {"at": 72, "note": "C3", "duration": 7, "instrument": "bass"},
+        {"at": 80, "note": "C3", "duration": 7, "instrument": "bass"},
+        {"at": 88, "note": "C3", "duration": 7, "instrument": "bass"},
+        {"at": 96, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 104, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 112, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 120, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 128, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 136, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 144, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 152, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 160, "note": "C3", "duration": 7, "instrument": "bass"},
+        {"at": 168, "note": "C3", "duration": 7, "instrument": "bass"},
+        {"at": 176, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 184, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 192, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 200, "note": "A2", "duration": 7, "instrument": "bass"},
+        {"at": 208, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 216, "note": "F2", "duration": 7, "instrument": "bass"},
+        {"at": 224, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 232, "note": "G2", "duration": 7, "instrument": "bass"},
+        {"at": 240, "note": "A2", "duration": 14, "instrument": "bass"}
+      ]
+    },
+    "perc": {
+      "ticks": 256,
+      "events": [
+        {"at": 0, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 8, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 16, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 24, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 32, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 40, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 48, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 56, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 64, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 72, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 80, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 88, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 96, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 104, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 108, "note": "D3", "duration": 3, "instrument": "snare"},
+        {"at": 112, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 120, "note": "D3", "duration": 3, "instrument": "snare"},
+        {"at": 128, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 136, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 144, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 152, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 160, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 168, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 176, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 184, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 192, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 200, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 208, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 216, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 224, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 232, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 240, "note": "C3", "duration": 2, "instrument": "hat"},
+        {"at": 246, "note": "D3", "duration": 3, "instrument": "snare"}
+      ]
+    }
+  },
+  "tracks": {
+    "pulse0": [{"pattern": "lead", "repeat": 1}],
+    "pulse1": [{"pattern": "pad", "repeat": 1}],
+    "pulse2": [{"pattern": "bass", "repeat": 1}],
+    "noise": [{"pattern": "perc", "repeat": 1}]
+  },
+  "loop": true
+}
