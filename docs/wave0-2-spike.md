@@ -7,7 +7,7 @@ registers and no `audio::` code. This de-risks the output stage before the
 `AtmFx/` library is wired in.
 
 > **Superseded by wave 3.** The spike code described here was replaced by the
-> AtmFx library (`../../AtmFx/output-wave3.md`); the register tables, map check and
+> AtmFx library (`../AtmFx/output-wave3.md`); the register tables, map check and
 > WAV method below are still the reference for the output stage.
 
 Built with `CHGame:ch32v` 0.4.1 and the default FQBN menus:

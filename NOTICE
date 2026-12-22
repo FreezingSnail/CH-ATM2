@@ -1,10 +1,9 @@
 ch-atm-fx — CHGame demo for AtmFx
 =================================
 
-This demo uses the AtmFx library (the sibling `../AtmFx` library in the
-CHGame workspace), a CHGame port of ATMlib2FX. The music engine, compact FX
-stream format and song tooling come from ATMlib2FX (v1.2.4, upstream commit
-8074e8b).
+This demo uses the bundled AtmFx library (`AtmFx/` in this repository), a
+CHGame port of ATMlib2FX. The music engine, compact FX stream format and song
+tooling come from ATMlib2FX (v1.2.4, upstream commit 8074e8b).
 
 Acknowledgements
 ----------------

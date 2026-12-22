@@ -301,7 +301,7 @@ static void testBars() {
 
 // --- song table and stream framing -----------------------------------------
 
-// ATM_FX_COMPACT_RING in ../AtmFx/src/atmfx/atmfx_config.h. A record longer
+// ATM_FX_COMPACT_RING in AtmFx/src/atmfx/atmfx_config.h. A record longer
 // than the ring is rejected at runtime (error 2), so every committed stream is
 // walked here and must fit.
 static constexpr uint32_t RING = 64;

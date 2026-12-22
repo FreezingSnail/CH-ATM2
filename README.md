@@ -35,7 +35,7 @@ menu because `PERIPH=full` defines the same timer vectors as AtmFx.
 
 - The CHGame board package (`CHGame:ch32v` 0.4.1) and the area emulator, set
   up per the CHGame area's `docs/dev-flow.md`.
-- The sibling `../AtmFx` library in the CHGame workspace, linked by the Makefile.
+- The bundled `AtmFx/` library in this repository, linked by the Makefile.
 - `make songs` also needs the read-only upstream ATMlib2FX clone at
   `../../arduboy/ATMlib2FX` (override with `ATMLIB2FX=<path>`). `make build`
   does not: the generated `src/songs.h` is committed.
@@ -73,7 +73,7 @@ make sd-check      # 10 s headless SD run + audio-band WAV peak
 `make songs` validates and exports each score with `atm-music`, then wraps the
 stream with `tools/stream2h.c` into the committed `src/songs.h`. Streams use
 `--ring 64` to match `ATM_FX_COMPACT_RING` in
-`../AtmFx/src/atmfx/atmfx_config.h`; looping songs also use
+`AtmFx/src/atmfx/atmfx_config.h`; looping songs also use
 `--streaming-loops`. `make sd` copies the results into `build/sd/ATMFX/` as
 8.3 names (`chordloop` → `CHORD.BIN`, `one_shot` → `ONESHOT.BIN`; other scores
 use the first eight uppercase alphanumerics plus `.BIN`). `make sd-check`
@@ -129,7 +129,8 @@ tst/main.cpp           native C++ checks
 tst/template_game.hpp  area template spark rules, host regression only
 tst/wav_peak.cpp       WAV peak/RMS checker for headless captures
 docs/                  wave development notes and gate results
-Makefile               `--library ../AtmFx`; `make songs` regenerates songs.h
+Makefile               `--library AtmFx`; `make songs` regenerates songs.h
+AtmFx/                 bundled AtmFx library source, examples, docs and tests
 build/                 build tree and song/SD by-products (ignored)
 dist/<board>/          .bin .hex .elf .map .chg, emu.ppm, gameplay.gif (ignored)
 ```
@@ -142,7 +143,7 @@ dist/<board>/          .bin .hex .elf .map .chg, emu.ppm, gameplay.gif (ignored)
   songs.
 - [Wave 6 SD jukebox](docs/wave6-sd.md): SD backend integration, card scan,
   jukebox rules and gates.
-- Library-side notes: `../AtmFx/README.md` in the CHGame workspace.
+- Library-side notes: [`AtmFx/README.md`](AtmFx/README.md).
 
 Save magic `ATMF` is reserved for this project; the demo stores no save data.
 
@@ -155,7 +156,7 @@ The music engine and stream format come from
 (STG), Delio Brignoli, Jay Garcia, and Joeri Gantois (JO3RI). Original
 ATM/ATMlib work is by TEAM a.r.g., Davey Taylor (STG), Joeri Gantois (JO3RI),
 Delio Brignoli, and all other original ATMlib committers. The CHGame port lives
-in the AtmFx library (`../AtmFx` in the CHGame workspace), under the same
+in the bundled AtmFx library (`AtmFx/`), under the same
 BSD-3-Clause terms.
 
 The CHGame platform and board libraries are by
@@ -192,7 +193,7 @@ phrases automatically. Publish the returned bytes only on success.
 
 Run `make tracker-test` for the native suite, also included in `make test`.
 It uses the player and host oscillator stub from `ATMFX_ROOT` (default
-`../AtmFx`). No optimizer code is linked into the demo. The compact-stream
+`AtmFx/`). No optimizer code is linked into the demo. The compact-stream
 `make songs` workflow is unchanged.
 
 With Coreward's music adapter available, run `make tracker-coreward-test`.

@@ -2,7 +2,7 @@
 // with a flash song table and an SD-card jukebox.
 //
 // The engine (decoder, mixer, CH32 PWM/16 kHz sample ISR, flash and SD fetch)
-// lives in the AtmFx library next door; this sketch is only the device boundary:
+// lives in the bundled `AtmFx/` library; this sketch is only the device boundary:
 //
 //   boot  -> atmfx::begin() (buzzer timer + 16 kHz ISR, once), then
 //            atmfx::sdInit(). If a FAT card mounts and /ATMFX/ holds at least

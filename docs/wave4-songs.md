@@ -3,7 +3,7 @@
 Date: 2026-11-30. Wave 4 of the AtmFx port (`../../docs/atmfx-port.md` in the
 CHGame workspace): JSON
 scores → compact FX streams → a committed C table, plus two songs written for
-this demo. The `../AtmFx` library was not touched (its gate still reads 10/10
+this demo. The `AtmFx/` library was not touched (its gate still reads 10/10
 tests, 1225 checks), and the upstream `../../arduboy/ATMlib2FX` clone was used
 read-only, only through its `tools/atm-music` CLI.
 

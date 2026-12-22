@@ -1,0 +1,37 @@
+AtmFx - CHGame port of ATMlib2FX
+================================
+
+This library is a port of ATMlib2FX (v1.2.4, upstream HEAD 8074e8b) for the
+CHGame handheld (WCH CH32X035, RISC-V, 48 MHz).
+
+Upstream project: https://github.com/TEAMarg/ATMlib2FX
+
+Upstream copyright holders (see LICENSE):
+
+  Copyright (c) 2016, TEAM a.r.g.
+  Copyright (c) 2016, Davey Taylor
+  Copyright (c) 2016, Joeri Gantois
+
+Upstream credits also list Delio Brignoli (oscillator/mixer work) and the other
+ATMlib2FX contributors.
+
+Ported files retain their upstream content, with only the changes documented in
+output.md:
+
+  src/atmfx/atm_cmd_constants.h   verbatim
+  src/atmfx/cmd_parse.c           verbatim
+  src/atmfx/atm_synth.{c,h}       AVR PROGMEM/pgm_read_word removed
+  src/atmfx/atm_fx_compact.{c,h}  AVR atomic block moved to compat.h
+
+New for this port (BSD-3-Clause, same terms as the upstream code):
+
+  src/atmfx/compat.h
+  src/atmfx/atmfx_config.h
+  src/atmfx/osc_iface.h
+  src/atmfx/mixer.h
+  src/atmfx/backend_flash.{h,cpp}
+  tst/ (host tests and upstream fixture streams)
+
+The upstream example song streams copied into tst/fixtures/ come from
+ATMlib2FX's examples/music_authoring fixtures and are used only as test
+vectors. They carry no separate licence statement upstream.

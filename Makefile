@@ -3,7 +3,7 @@
 # Defaults: sketch = the .ino in this folder, board = Rev1, arduino-cli menus at
 # their defaults. Override on the command line, e.g. `make build BOARD=rev0`.
 
-.PHONY: help build size songs sd sd-empty sd-bad no-sd sd-check test wavpeak emu emu-check emu-baseline gif run upload clean fmt
+.PHONY: help build size songs sd sd-empty sd-bad no-sd sd-check test library-test wavpeak emu emu-check emu-baseline gif run upload clean fmt
 
 SKETCH        ?= $(basename $(notdir $(firstword $(wildcard *.ino))))
 BOARD         ?= rev1
@@ -16,6 +16,7 @@ ARDUINO_CLI   ?= arduino-cli
 
 # Area root: the folder holding this project (and emulator/).
 AREA          ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
+ATMFX_ROOT    ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/AtmFx)
 
 BUILD_DIR     ?= build
 DIST_DIR      ?= dist/$(BOARD)
@@ -52,7 +53,7 @@ SONG_IDS      := $(sort $(basename $(notdir $(wildcard $(SONG_DIR)/*.json))))
 STREAM2H      := $(BUILD_DIR)/stream2h
 SONG_OUT      := $(BUILD_DIR)/songs
 SONG_HEADER   := src/songs.h
-# Must match ATM_FX_COMPACT_RING in ../AtmFx/src/atmfx/atmfx_config.h.
+# Must match ATM_FX_COMPACT_RING in AtmFx/src/atmfx/atmfx_config.h.
 SONG_RING     := 64
 CC            ?= cc
 CFLAGS        ?= -std=c11 -O2 -Wall -Wextra
@@ -76,7 +77,7 @@ build:
 	@mkdir -p "$(DIST_DIR)"
 	$(ARDUINO_CLI) compile --fqbn "$(FQBN)" \
 		--build-path "$(BUILD_DIR)/arduino-$(BOARD)" \
-		--library "$(AREA)/AtmFx" \
+		--library "$(ATMFX_ROOT)" \
 		--output-dir "$(DIST_DIR)" "$(SKETCH).ino"
 
 size: build
@@ -97,7 +98,7 @@ size: build
 		else pages='unavailable'; fi; \
 		printf 'size: binary extent=%s bytes; saving: %s\n' "$$bytes" "$$pages"
 
-test:
+test: library-test
 	@mkdir -p "$(BUILD_DIR)/tests"
 	$(CXX) $(CXXFLAGS) -Isrc tst/main.cpp -o "$(BUILD_DIR)/tests/host"
 	./$(BUILD_DIR)/tests/host
@@ -300,13 +301,15 @@ help:
 		'           BUILD_DIR DIST_DIR CXX CXXFLAGS WAV FROM TO LP TONE'
 
 # Native flash score compiler and host mixer. No firmware objects.
-ATMFX_ROOT ?= $(AREA)/AtmFx
 TRACKER_BUILD := $(BUILD_DIR)/tracker
 TRACKER_FLAGS := -Itools/tracker -I$(ATMFX_ROOT)/src -I$(ATMFX_ROOT)/src/atmfx -I$(ATMFX_ROOT)/tst
 TRACKER_CPP := tools/tracker/NativeOptimizer.cpp tools/tracker/NativeVerifier.cpp
 TRACKER_PLAYER := $(ATMFX_ROOT)/src/atmfx
 
 .PHONY: tracker-test
+library-test:
+	$(MAKE) -C AtmFx test
+
 test: tracker-test
 tracker-test:
 	@mkdir -p "$(TRACKER_BUILD)"
