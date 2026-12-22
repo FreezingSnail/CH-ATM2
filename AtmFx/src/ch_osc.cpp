@@ -40,6 +40,10 @@
 #include "atmfx/mixer.h"
 #include "atmfx/osc_iface.h"
 
+volatile uint16_t atmfx_accent_samples;
+volatile uint16_t atmfx_accent_phase;
+volatile uint8_t atmfx_accent_kind;
+
 #if !defined(ARDUINO_ARCH_CH32)
 #error "ch_osc.cpp is the CH32 device backend; host builds link tst/stub_osc.c"
 #endif

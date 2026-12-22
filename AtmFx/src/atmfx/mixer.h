@@ -37,6 +37,26 @@
 #define OSC_DC_OFFSET (1u << (OSC_COMPARE_RESOLUTION_BITS - 1))
 #define OSC_PWM_TOP (2u * OSC_DC_OFFSET - 1u)
 
+/* Optional short accents, mixed without touching tracker voices. */
+enum { ATMFX_ACCENT_CLICK, ATMFX_ACCENT_GEM, ATMFX_ACCENT_UNDO,
+	ATMFX_ACCENT_WIN };
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern volatile uint16_t atmfx_accent_samples;
+extern volatile uint16_t atmfx_accent_phase;
+extern volatile uint8_t atmfx_accent_kind;
+#ifdef __cplusplus
+}
+#endif
+static inline void atmfx_accent_start(uint8_t kind) {
+	atmfx_accent_phase = 0;
+	atmfx_accent_kind = kind;
+	atmfx_accent_samples = kind == ATMFX_ACCENT_CLICK ? OSC_SAMPLERATE / 32 :
+		kind == ATMFX_ACCENT_GEM ? OSC_SAMPLERATE / 20 : OSC_SAMPLERATE / 10;
+}
+static inline void atmfx_accent_stop(void) { atmfx_accent_samples = 0; }
+
 /* Advance one square-wave channel and return its signed contribution. */
 static inline int16_t atmfx_mix_square(const struct osc_params *params,
 				       uint16_t *acc)
@@ -78,6 +98,17 @@ static inline uint16_t atmfx_mix_sample(struct osc_params *params, uint16_t *acc
 #if ATM_HAS_OSC_CH2
 	sum += atmfx_mix_square(&params[OSC_CH_TWO], &acc[OSC_CH_TWO]);
 #endif
+	if (atmfx_accent_samples) {
+		const uint16_t phase = atmfx_accent_phase++;
+		const uint16_t half_period = atmfx_accent_kind == ATMFX_ACCENT_CLICK ? 6 :
+			atmfx_accent_kind == ATMFX_ACCENT_GEM ?
+			(atmfx_accent_samples > OSC_SAMPLERATE / 40 ? 11 : 8) :
+			atmfx_accent_kind == ATMFX_ACCENT_UNDO ?
+			(atmfx_accent_samples > OSC_SAMPLERATE / 20 ? 9 : 12) :
+			(atmfx_accent_samples > OSC_SAMPLERATE / 20 ? 12 : 9);
+		sum += (phase / half_period) & 1u ? -30 : 30;
+		--atmfx_accent_samples;
+	}
 
 	if (sum < 0) {
 		sum = 0;

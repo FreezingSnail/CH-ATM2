@@ -393,7 +393,32 @@ void test_mixer()
 
 	/* All volumes 0: the output is exactly the DC offset. */
 	params_reset();
+	atmfx_accent_stop();
 	CHECK_EQ(atmfx_mix_sample(p, acc), OSC_DC_OFFSET);
+
+	/* Accents mix independently of the tracker voices. */
+	static const struct {
+		uint8_t kind;
+		uint16_t samples;
+	} accents[] = {
+		{ATMFX_ACCENT_CLICK, OSC_SAMPLERATE / 32},
+		{ATMFX_ACCENT_GEM, OSC_SAMPLERATE / 20},
+		{ATMFX_ACCENT_UNDO, OSC_SAMPLERATE / 10},
+		{ATMFX_ACCENT_WIN, OSC_SAMPLERATE / 10},
+	};
+	for (const auto &a : accents) {
+		params_reset();
+		atmfx_accent_start(a.kind);
+		CHECK_EQ(atmfx_accent_samples, a.samples);
+		CHECK_EQ(atmfx_mix_sample(p, acc), OSC_DC_OFFSET + 30);
+		for (uint16_t i = 1; i < a.samples; ++i) {
+			const uint16_t out = atmfx_mix_sample(p, acc);
+			CHECK(out == OSC_DC_OFFSET + 30 || out == OSC_DC_OFFSET - 30);
+		}
+		CHECK_EQ(atmfx_accent_samples, 0);
+		CHECK_EQ(atmfx_mix_sample(p, acc), OSC_DC_OFFSET);
+		CHECK_EQ(acc[0], 0);
+	}
 
 	/* Square wave: (acc >> 8) < mod selects +vol, else -vol. */
 	params_reset();

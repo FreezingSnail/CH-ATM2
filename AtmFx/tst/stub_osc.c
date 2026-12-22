@@ -28,6 +28,10 @@
 #include "osc_iface.h"
 #include "stub_osc.h"
 
+volatile uint16_t atmfx_accent_samples;
+volatile uint16_t atmfx_accent_phase;
+volatile uint8_t atmfx_accent_kind;
+
 struct callback_info {
 	uint8_t callback_prescaler_counter;
 	uint8_t callback_prescaler_preset;

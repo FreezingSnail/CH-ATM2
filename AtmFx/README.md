@@ -56,6 +56,12 @@ AtmFx owns the buzzer. Use `pause()`, `resume()`, `stop()`, `isActive()`,
 replaces the song. A shared game loop can keep calling `atmfx::service()`
 between display transfers. It does nothing during tracker playback.
 
+The optional accent mixer adds short UI/game cues without changing tracker
+voices or state. Call `atmfx_accent_start(ATMFX_ACCENT_CLICK)`,
+`ATMFX_ACCENT_GEM`, `ATMFX_ACCENT_UNDO` or `ATMFX_ACCENT_WIN`, and
+`atmfx_accent_stop()` to silence it. Accents play alongside either playback
+source and never pause or replace the song.
+
 ## Host native score optimizer
 
 `../tools/tracker/` contains a C++17 CHGame-only host finalizer for native full
