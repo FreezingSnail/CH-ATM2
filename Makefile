@@ -275,6 +275,8 @@ help:
 		'Targets:' \
 		'  make build      compile the sketch (arduino-cli, BOARD=rev1)' \
 		'  make size       whole-image flash/RAM against 50944 B / 18416 B' \
+		'  make tracker-test           native score optimizer tests' \
+		'  make tracker-coreward-test  compare Coreward audio and volumes' \
 		'  make test       host C++ tests in tst/' \
 		'  make songs      regenerate src/songs.h from src/songs/*.json' \
 		'  make sd         song pipeline + build/sd/ATMFX/*.BIN 8.3 copies' \
@@ -296,3 +298,27 @@ help:
 		'           EMU_SECONDS EMU_PRESS EMU_SD EMU_BASELINE EMULATOR HEADLESS SIZE_TOOL UPLOADER' \
 		'           SD_DIR SD_CHECK_SECONDS SD_CHECK_PRESS SD_CHECK_SD SD_WAV_FROM SD_WAV_TO' \
 		'           BUILD_DIR DIST_DIR CXX CXXFLAGS WAV FROM TO LP TONE'
+
+# Native flash score compiler and host mixer. No firmware objects.
+ATMFX_ROOT ?= $(AREA)/AtmFx
+TRACKER_BUILD := $(BUILD_DIR)/tracker
+TRACKER_FLAGS := -Itools/tracker -I$(ATMFX_ROOT)/src -I$(ATMFX_ROOT)/src/atmfx -I$(ATMFX_ROOT)/tst
+TRACKER_CPP := tools/tracker/NativeOptimizer.cpp tools/tracker/NativeVerifier.cpp
+TRACKER_PLAYER := $(ATMFX_ROOT)/src/atmfx
+
+.PHONY: tracker-test
+test: tracker-test
+tracker-test:
+	@mkdir -p "$(TRACKER_BUILD)"
+	$(CC) -std=c11 -O2 $(TRACKER_FLAGS) -c $(TRACKER_PLAYER)/atm_synth.c -o $(TRACKER_BUILD)/synth.o
+	$(CC) -std=c11 -O2 $(TRACKER_FLAGS) -c $(ATMFX_ROOT)/tst/stub_osc.c -o $(TRACKER_BUILD)/osc.o
+	$(CXX) $(CXXFLAGS) -O2 $(TRACKER_FLAGS) $(TRACKER_CPP) tst/tracker_tests.cpp \
+		$(TRACKER_PLAYER)/backend_flash.cpp $(TRACKER_BUILD)/synth.o $(TRACKER_BUILD)/osc.o -o $(TRACKER_BUILD)/tests
+	./$(TRACKER_BUILD)/tests
+
+# Optional integration against Coreward's vendored player and score corpus.
+COREWARD_ROOT ?= $(AREA)/ch-crystal-jam/CHCrystalJam
+.PHONY: tracker-coreward-test
+tracker-coreward-test:
+	$(MAKE) -C "$(COREWARD_ROOT)" music-test TRACKER_TOOLS="$(CURDIR)/tools/tracker" \
+		BUILD_DIR="$(abspath $(BUILD_DIR))/coreward"

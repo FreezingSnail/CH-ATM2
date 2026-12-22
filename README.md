@@ -180,3 +180,24 @@ This demo, its song pipeline and its two original songs were written for the
 CHGame project. See [LICENSE](LICENSE) (BSD-3-Clause, copyright TEAM a.r.g.,
 Davey Taylor and Joeri Gantois) and [NOTICE](NOTICE) for full acknowledgements
 and scope.
+
+## Native tracker authoring
+
+This repository owns the C++17 optimizer in [tools/tracker](tools/tracker).
+Call `atmfx::tracker::finalizeNative` or `finalizeNativeBatch` from the host
+compiler before writing a native full score. Pass the original bytes and a
+playback verifier using [verifyMixerPair](tools/tracker/NativeVerifier.h).
+The finalizer folds calls, merges duplicate patterns and extracts repeated
+phrases automatically. Publish the returned bytes only on success.
+
+Run `make tracker-test` for the native suite, also included in `make test`.
+It uses the player and host oscillator stub from `ATMFX_ROOT` (default
+`../AtmFx`). No optimizer code is linked into the demo. The compact-stream
+`make songs` workflow is unchanged.
+
+With Coreward's music adapter available, run `make tracker-coreward-test`.
+Override `COREWARD_ROOT` to point to its CHCrystalJam directory if needed.
+This selects this checkout's optimizer, stages output under
+`build/coreward/music`, checks regeneration and compares all twelve tracks
+against the original scores with Coreward's vendored player. Device timing
+still needs separate measurement.
