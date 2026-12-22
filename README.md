@@ -1,13 +1,13 @@
-# CH-ATM2
+# CH-ATM
 
-`CH-ATM2` is a CHGame demo for the AtmFx library: four-channel ATMlib2FX music
-on the CH32X035 buzzer, with a built-in flash song table and an optional
-microSD jukebox. The decoder, mixer, 16 kHz PWM/ISR and flash/SD fetch live in
-the AtmFx library; this sketch (`ch-atm-fx.ino`) is the device boundary and UI.
+CH-ATM plays four-channel chiptunes on the CHGame buzzer from built-in
+songs or a microSD card. The [sketch](ch-atm/ch-atm.ino) handles song
+selection and display. The [CHAtm library](CHAtm/README.md) reads the
+music, decodes it and mixes audio at 16 kHz.
 
 ## What it does
 
-- On boot, mounts a FAT16/FAT32 card and scans `/ATMFX/` for up to 16 `*.BIN`
+- On boot, mounts a FAT16/FAT32 card and scans `/CHATM/` for up to 16 `*.BIN`
   files (8.3 names). If at least one plays, the demo starts in SD mode;
   otherwise it plays the flash table.
 - Flash songs: `CHORDLOOP` (2,547 B, looping) and `ONESHOT` (524 B, finite).
@@ -17,7 +17,7 @@ the AtmFx library; this sketch (`ch-atm-fx.ino`) is the device boundary and UI.
   `PLAYING`/`PAUSED`, and four live channel bars.
 - A card read failure stops playback, shows `CARD ERROR` for about 1.5 s, and
   returns to the previous source (flash at boot).
-- AtmFx owns the buzzer exclusively: this sketch makes no `audio::` calls, and
+- CHAtm owns the buzzer exclusively: this sketch makes no `audio::` calls, and
   `Audio.cpp` is absent from the link map.
 
 | Button | Action |
@@ -27,18 +27,17 @@ the AtmFx library; this sketch (`ch-atm-fx.ino`) is the device boundary and UI.
 | `START` | Switch between SD and flash when both sources are available |
 
 Hardware output: Rev1 uses TIM2 CH2 on PA1; Rev0 uses TIM1 CH2 on PB10. Both
-use a 16 kHz sample-clock/PWM timer (`PSC 0`, `ARR 2999`, silence duty 1500,
-`duty = mix * 3000 / 1024`). This sketch requires the default `PERIPH=game`
-menu because `PERIPH=full` defines the same timer vectors as AtmFx.
+use a 48 kHz PWM timer (`PSC 0`, `ARR 999`, silence duty 500) with a 16 kHz sample rate. This sketch requires the default `PERIPH=game`
+menu because `PERIPH=full` defines the same timer vectors as CHAtm.
 
 ## Requirements
 
 - The CHGame board package (`CHGame:ch32v` 0.4.1) and the area emulator, set
   up per the CHGame area's `docs/dev-flow.md`.
-- The bundled `AtmFx/` library in this repository, linked by the Makefile.
+- The bundled `CHAtm/` library in this repository, linked by the Makefile.
 - `make songs` also needs the read-only upstream ATMlib2FX clone at
   `../../arduboy/ATMlib2FX` (override with `ATMLIB2FX=<path>`). `make build`
-  does not: the generated `src/songs.h` is committed.
+  does not: the generated `ch-atm/src/songs.h` is committed.
 
 ## Commands
 
@@ -63,18 +62,18 @@ Full gate before a commit: `make test`, `make emu-check`, `make size`, and
 ### Songs and SD images
 
 ```sh
-make songs         # regenerate src/songs.h from src/songs/*.json
-make sd            # songs + build/sd/ATMFX/*.BIN (uppercase 8.3 names)
-make sd-empty      # empty ATMFX card folder for fallback checks
-make sd-bad        # one invalid ATMFX file for the CARD ERROR panel
+make songs         # regenerate ch-atm/src/songs.h from ch-atm/src/songs/*.json
+make sd            # songs + build/sd/CHATM/*.BIN (uppercase 8.3 names)
+make sd-empty      # empty CHATM card folder for fallback checks
+make sd-bad        # one invalid CHATM file for the CARD ERROR panel
 make sd-check      # 10 s headless SD run + audio-band WAV peak
 ```
 
 `make songs` validates and exports each score with `atm-music`, then wraps the
-stream with `tools/stream2h.c` into the committed `src/songs.h`. Streams use
-`--ring 64` to match `ATM_FX_COMPACT_RING` in
-`AtmFx/src/atmfx/atmfx_config.h`; looping songs also use
-`--streaming-loops`. `make sd` copies the results into `build/sd/ATMFX/` as
+stream with `tools/stream2h.c` into the committed `ch-atm/src/songs.h`. Streams use
+`--ring 64` to match `ATM_COMPACT_RING` in
+`CHAtm/src/chatm/chatm_config.h`; looping songs also use
+`--streaming-loops`. `make sd` copies the results into `build/sd/CHATM/` as
 8.3 names (`chordloop` → `CHORD.BIN`, `one_shot` → `ONESHOT.BIN`; other scores
 use the first eight uppercase alphanumerics plus `.BIN`). `make sd-check`
 mounts that folder and records a 10 s run, pressing `RIGHT` at 1 s to walk
@@ -84,8 +83,8 @@ mounts that folder and records a 10 s run, pressing `RIGHT` at 1 s to walk
 
 1. Format the card **FAT32** (FAT16 also works). exFAT/NTFS is rejected and the
    demo stays in flash mode.
-2. Create `ATMFX` in the card root.
-3. Copy `build/sd/ATMFX/*.BIN` into it, keeping the uppercase 8.3 names. The
+2. Create `CHATM` in the card root.
+3. Copy `build/sd/CHATM/*.BIN` into it, keeping the uppercase 8.3 names. The
    boot scan lists at most 16 files, in directory order.
 4. Insert the card and reset. The demo mounts it during `setup()` (about a
    second on a slow card), scans the folder once, and starts on the first
@@ -108,7 +107,7 @@ The default headless mount is `build/no-sd`, an empty card folder, because
 `EMU_SD=`. To capture the buzzer signal:
 
 ```sh
-../emulator/build/chg_headless dist/rev1/ch-atm-fx.ino.bin 8 build/audio.ppm \
+../emulator/build/chg_headless dist/rev1/ch-atm.ino.bin 8 build/audio.ppm \
   --board rev1 --wav build/audio.wav --sd build/sd
 make wavpeak WAV=build/audio.wav FROM=0.75 TO=1.2 LP=2000
 ```
@@ -119,18 +118,18 @@ audio-band envelope, where a centered duty (pause/stop) is near zero.
 ## Layout
 
 ```
-ch-atm-fx.ino          sketch: facade calls, song selection, frame loop
-src/game.hpp           pure rules: state machine, sources, level mapping
-src/render.hpp         device drawing
-src/songs.h            GENERATED song table + stream arrays (committed)
-src/songs/*.json       song scores (atmlib-score v1)
+ch-atm/ch-atm.ino          sketch: facade calls, song selection, frame loop
+ch-atm/src/game.hpp           pure rules: state machine, sources, level mapping
+ch-atm/src/render.hpp         device drawing
+ch-atm/src/songs.h            GENERATED song table + stream arrays (committed)
+ch-atm/src/songs/*.json       song scores (atmlib-score v1)
 tools/stream2h.c       stream.bin -> C header (host C11, no dependencies)
 tst/main.cpp           native C++ checks
 tst/template_game.hpp  area template spark rules, host regression only
 tst/wav_peak.cpp       WAV peak/RMS checker for headless captures
-docs/                  wave development notes and gate results
-Makefile               `--library AtmFx`; `make songs` regenerates songs.h
-AtmFx/                 bundled AtmFx library source, examples, docs and tests
+docs/                  historical development notes using earlier project names
+Makefile               `--library CHAtm`; `make songs` regenerates songs.h
+CHAtm/                 bundled CHAtm library source, examples, docs and tests
 build/                 build tree and song/SD by-products (ignored)
 dist/<board>/          .bin .hex .elf .map .chg, emu.ppm, gameplay.gif (ignored)
 ```
@@ -143,7 +142,7 @@ dist/<board>/          .bin .hex .elf .map .chg, emu.ppm, gameplay.gif (ignored)
   songs.
 - [Wave 6 SD jukebox](docs/wave6-sd.md): SD backend integration, card scan,
   jukebox rules and gates.
-- Library-side notes: [`AtmFx/README.md`](AtmFx/README.md).
+- Library-side notes: [`CHAtm/README.md`](CHAtm/README.md).
 
 Save magic `ATMF` is reserved for this project; the demo stores no save data.
 
@@ -156,7 +155,7 @@ The music engine and stream format come from
 (STG), Delio Brignoli, Jay Garcia, and Joeri Gantois (JO3RI). Original
 ATM/ATMlib work is by TEAM a.r.g., Davey Taylor (STG), Joeri Gantois (JO3RI),
 Delio Brignoli, and all other original ATMlib committers. The CHGame port lives
-in the bundled AtmFx library (`AtmFx/`), under the same
+in the bundled CHAtm library (`CHAtm/`), under the same
 BSD-3-Clause terms.
 
 The CHGame platform and board libraries are by
@@ -185,15 +184,15 @@ and scope.
 ## Native tracker authoring
 
 This repository owns the C++17 optimizer in [tools/tracker](tools/tracker).
-Call `atmfx::tracker::finalizeNative` or `finalizeNativeBatch` from the host
+Call `chatm::tracker::finalizeNative` or `finalizeNativeBatch` from the host
 compiler before writing a native full score. Pass the original bytes and a
 playback verifier using [verifyMixerPair](tools/tracker/NativeVerifier.h).
 The finalizer folds calls, merges duplicate patterns and extracts repeated
 phrases automatically. Publish the returned bytes only on success.
 
 Run `make tracker-test` for the native suite, also included in `make test`.
-It uses the player and host oscillator stub from `ATMFX_ROOT` (default
-`AtmFx/`). No optimizer code is linked into the demo. The compact-stream
+It uses the player and host oscillator stub from `CHATM_ROOT` (default
+`CHAtm/`). No optimizer code is linked into the demo. The compact-stream
 `make songs` workflow is unchanged.
 
 With Coreward's music adapter available, run `make tracker-coreward-test`.

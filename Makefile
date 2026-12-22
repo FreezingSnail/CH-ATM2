@@ -1,11 +1,11 @@
 # CHGame project Makefile. Targets: `make help`.
 #
-# Defaults: sketch = the .ino in this folder, board = Rev1, arduino-cli menus at
+# Defaults: sketch = ch-atm/ch-atm.ino, board = Rev1, arduino-cli menus at
 # their defaults. Override on the command line, e.g. `make build BOARD=rev0`.
 
 .PHONY: help build size songs sd sd-empty sd-bad no-sd sd-check test library-test wavpeak emu emu-check emu-baseline gif run upload clean fmt
 
-SKETCH        ?= $(basename $(notdir $(firstword $(wildcard *.ino))))
+SKETCH        ?= ch-atm
 BOARD         ?= rev1
 OPT           ?= oslto
 RTLIB         ?= nano
@@ -16,7 +16,7 @@ ARDUINO_CLI   ?= arduino-cli
 
 # Area root: the folder holding this project (and emulator/).
 AREA          ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
-ATMFX_ROOT    ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/AtmFx)
+CHATM_ROOT    ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/CHAtm)
 
 BUILD_DIR     ?= build
 DIST_DIR      ?= dist/$(BOARD)
@@ -42,18 +42,18 @@ CXX           ?= g++
 CXXFLAGS      ?= -std=c++17 -O0 -g3 -Wall -Wextra
 
 # --- song pipeline ---------------------------------------------------------
-# Source songs are JSON scores under src/songs/; `make songs` runs the upstream
+# Source songs are JSON scores under ch-atm/src/songs/; `make songs` runs the upstream
 # atm-music exporter (read-only clone, never executed from inside it) and wraps
-# each stream.bin with tools/stream2h into the committed src/songs.h.
-# Plain `make build` only reads src/songs.h; it never needs the upstream repo.
+# each stream.bin with tools/stream2h into the committed ch-atm/src/songs.h.
+# Plain `make build` only reads ch-atm/src/songs.h; it never needs the upstream repo.
 ATMLIB2FX     ?= $(abspath ../../arduboy/ATMlib2FX)
 ATM_MUSIC     := $(ATMLIB2FX)/tools/atm-music
-SONG_DIR      := src/songs
+SONG_DIR      := ch-atm/src/songs
 SONG_IDS      := $(sort $(basename $(notdir $(wildcard $(SONG_DIR)/*.json))))
 STREAM2H      := $(BUILD_DIR)/stream2h
 SONG_OUT      := $(BUILD_DIR)/songs
-SONG_HEADER   := src/songs.h
-# Must match ATM_FX_COMPACT_RING in AtmFx/src/atmfx/atmfx_config.h.
+SONG_HEADER   := ch-atm/src/songs.h
+# Must match ATM_COMPACT_RING in CHAtm/src/chatm/chatm_config.h.
 SONG_RING     := 64
 CC            ?= cc
 CFLAGS        ?= -std=c11 -O2 -Wall -Wextra
@@ -64,7 +64,7 @@ TO            ?= 1000000
 LP            ?= 0
 TONE          ?= 0
 
-# SD jukebox: build/sd/ATMFX holds the 8.3 copies the emulator mounts with
+# SD jukebox: build/sd/CHATM holds the 8.3 copies the emulator mounts with
 # --sd; the same folder is what goes on a real card.
 SD_DIR        ?= $(BUILD_DIR)/sd
 SD_CHECK_SECONDS ?= 10
@@ -77,8 +77,8 @@ build:
 	@mkdir -p "$(DIST_DIR)"
 	$(ARDUINO_CLI) compile --fqbn "$(FQBN)" \
 		--build-path "$(BUILD_DIR)/arduino-$(BOARD)" \
-		--library "$(ATMFX_ROOT)" \
-		--output-dir "$(DIST_DIR)" "$(SKETCH).ino"
+		--library "$(CHATM_ROOT)" \
+		--output-dir "$(DIST_DIR)" "$(SKETCH)/$(SKETCH).ino"
 
 size: build
 	@test -x "$(SIZE_TOOL)" || { echo "size: riscv-none-embed-size not found; set SIZE_TOOL" >&2; exit 1; }
@@ -100,10 +100,10 @@ size: build
 
 test: library-test
 	@mkdir -p "$(BUILD_DIR)/tests"
-	$(CXX) $(CXXFLAGS) -Isrc tst/main.cpp -o "$(BUILD_DIR)/tests/host"
+	$(CXX) $(CXXFLAGS) -Ich-atm/src tst/main.cpp -o "$(BUILD_DIR)/tests/host"
 	./$(BUILD_DIR)/tests/host
 
-# Regenerate src/songs.h from src/songs/*.json. Deterministic: running it twice
+# Regenerate ch-atm/src/songs.h from ch-atm/src/songs/*.json. Deterministic: running it twice
 # with the same scores and the same atm-music writes byte-identical output (no
 # timestamps, no absolute paths). Committed, so a plain `make build` works
 # without this repo.
@@ -173,15 +173,15 @@ songs: $(STREAM2H)
 
 wavpeak:
 	@mkdir -p "$(BUILD_DIR)/tests"
-	$(CXX) $(CXXFLAGS) -Isrc tst/wav_peak.cpp -o "$(BUILD_DIR)/tests/wavpeak"
+	$(CXX) $(CXXFLAGS) -Ich-atm/src tst/wav_peak.cpp -o "$(BUILD_DIR)/tests/wavpeak"
 	./$(BUILD_DIR)/tests/wavpeak "$(WAV)" $(FROM) $(TO) $(LP) $(TONE)
 
 # SD jukebox image: the same streams `make songs` builds, renamed to 8.3 and
-# placed in build/sd/ATMFX/. Only the two committed songs have a fixed name;
+# placed in build/sd/CHATM/. Only the two committed songs have a fixed name;
 # any other score gets an uppercase 8-character base (first 8 of [A-Z0-9]).
 sd: songs
-	@rm -rf "$(SD_DIR)/ATMFX"
-	@mkdir -p "$(SD_DIR)/ATMFX"
+	@rm -rf "$(SD_DIR)/CHATM"
+	@mkdir -p "$(SD_DIR)/CHATM"
 	@set -e; seen=" "; \
 	for id in $(SONG_IDS); do \
 		case "$$id" in \
@@ -193,8 +193,8 @@ sd: songs
 		esac; \
 		case "$$seen" in *" $$short "*) echo "sd: $$id: duplicate 8.3 name $$short" >&2; exit 1;; esac; \
 		seen="$$seen$$short "; \
-		cp "$(SONG_OUT)/$$id/stream.bin" "$(SD_DIR)/ATMFX/$$short"; \
-		printf 'sd: %s -> ATMFX/%s (%s B)\n' "$$id" "$$short" \
+		cp "$(SONG_OUT)/$$id/stream.bin" "$(SD_DIR)/CHATM/$$short"; \
+		printf 'sd: %s -> CHATM/%s (%s B)\n' "$$id" "$$short" \
 			"$$(wc -c < "$(SONG_OUT)/$$id/stream.bin" | tr -d ' ')"; \
 	done
 
@@ -202,8 +202,8 @@ sd: songs
 # back to the flash table (the CARD-ERROR/fallback path, without touching the
 # emulator's own sdcard folder).
 sd-empty:
-	@mkdir -p "$(BUILD_DIR)/sd-empty/ATMFX"
-	@echo "sd-empty: $(BUILD_DIR)/sd-empty is an empty ATMFX card"
+	@mkdir -p "$(BUILD_DIR)/sd-empty/CHATM"
+	@echo "sd-empty: $(BUILD_DIR)/sd-empty is an empty CHATM card"
 
 # An empty card folder for the default emulator runs: a mounted FAT volume
 # with no files, so the demo takes the flash path without an SD slot.
@@ -214,9 +214,9 @@ no-sd:
 # is rejected, the demo falls back to flash, and START -> SD reaches the CARD
 # ERROR panel (toggle from a playing flash song). Headless proof of the panel.
 sd-bad:
-	@mkdir -p "$(BUILD_DIR)/sd-bad/ATMFX"
-	@printf '\102\000' > "$(BUILD_DIR)/sd-bad/ATMFX/BAD.BIN"
-	@echo "sd-bad: $(BUILD_DIR)/sd-bad/ATMFX/BAD.BIN has no 0xC0/0xC1 magic"
+	@mkdir -p "$(BUILD_DIR)/sd-bad/CHATM"
+	@printf '\102\000' > "$(BUILD_DIR)/sd-bad/CHATM/BAD.BIN"
+	@echo "sd-bad: $(BUILD_DIR)/sd-bad/CHATM/BAD.BIN has no 0xC0/0xC1 magic"
 
 # Headless SD playback with a WAV capture, then the audio-band peak. Defaults
 # to 10 s with RIGHT at 1 s: CHORDLOOP starts, ONESHOT is selected, ends at
@@ -269,7 +269,7 @@ clean:
 	rm -rf "$(BUILD_DIR)" dist
 
 fmt:
-	clang-format -i --style=file $(SKETCH).ino src/*.hpp tst/*.cpp tst/*.hpp
+	clang-format -i --style=file $(SKETCH)/$(SKETCH).ino ch-atm/src/*.hpp tst/*.cpp tst/*.hpp
 
 help:
 	@printf '%s\n' \
@@ -279,11 +279,11 @@ help:
 		'  make tracker-test           native score optimizer tests' \
 		'  make tracker-coreward-test  compare Coreward audio and volumes' \
 		'  make test       host C++ tests in tst/' \
-		'  make songs      regenerate src/songs.h from src/songs/*.json' \
-		'  make sd         song pipeline + build/sd/ATMFX/*.BIN 8.3 copies' \
-		'  make sd-empty   an empty ATMFX card for the fallback check' \
+		'  make songs      regenerate ch-atm/src/songs.h from ch-atm/src/songs/*.json' \
+		'  make sd         song pipeline + build/sd/CHATM/*.BIN 8.3 copies' \
+		'  make sd-empty   an empty CHATM card for the fallback check' \
 		'  make no-sd      an empty card folder (the default headless mount)' \
-		'  make sd-bad     one ATMFX file with no magic, for the CARD ERROR panel' \
+		'  make sd-bad     one CHATM file with no magic, for the CARD ERROR panel' \
 		'  make sd-check   10 s headless SD run + WAV audio-band peak' \
 		'  make wavpeak    peak/RMS (+ optional TONE probe) of a --wav capture (WAV FROM TO LP TONE)' \
 		'  make emu        run EMU_SECONDS headless, write dist/<board>/emu.ppm' \
@@ -293,7 +293,7 @@ help:
 		'  make run        build, then open the SDL emulator' \
 		'  make upload     flash over USB through the bootloader' \
 		'  make clean      remove build/ and dist/' \
-		'  make fmt        clang-format the sketch, src/ and tst/' \
+		'  make fmt        clang-format the sketch, ch-atm/src/ and tst/' \
 		'' \
 		'Overrides: SKETCH BOARD OPT RTLIB PERIPH USB FQBN ARDUINO_CLI' \
 		'           EMU_SECONDS EMU_PRESS EMU_SD EMU_BASELINE EMULATOR HEADLESS SIZE_TOOL UPLOADER' \
@@ -302,19 +302,19 @@ help:
 
 # Native flash score compiler and host mixer. No firmware objects.
 TRACKER_BUILD := $(BUILD_DIR)/tracker
-TRACKER_FLAGS := -Itools/tracker -I$(ATMFX_ROOT)/src -I$(ATMFX_ROOT)/src/atmfx -I$(ATMFX_ROOT)/tst
+TRACKER_FLAGS := -Itools/tracker -I$(CHATM_ROOT)/src -I$(CHATM_ROOT)/src/chatm -I$(CHATM_ROOT)/tst
 TRACKER_CPP := tools/tracker/NativeOptimizer.cpp tools/tracker/NativeVerifier.cpp
-TRACKER_PLAYER := $(ATMFX_ROOT)/src/atmfx
+TRACKER_PLAYER := $(CHATM_ROOT)/src/chatm
 
 .PHONY: tracker-test
 library-test:
-	$(MAKE) -C AtmFx test
+	$(MAKE) -C CHAtm test
 
 test: tracker-test
 tracker-test:
 	@mkdir -p "$(TRACKER_BUILD)"
 	$(CC) -std=c11 -O2 $(TRACKER_FLAGS) -c $(TRACKER_PLAYER)/atm_synth.c -o $(TRACKER_BUILD)/synth.o
-	$(CC) -std=c11 -O2 $(TRACKER_FLAGS) -c $(ATMFX_ROOT)/tst/stub_osc.c -o $(TRACKER_BUILD)/osc.o
+	$(CC) -std=c11 -O2 $(TRACKER_FLAGS) -c $(CHATM_ROOT)/tst/stub_osc.c -o $(TRACKER_BUILD)/osc.o
 	$(CXX) $(CXXFLAGS) -O2 $(TRACKER_FLAGS) $(TRACKER_CPP) tst/tracker_tests.cpp \
 		$(TRACKER_PLAYER)/backend_flash.cpp $(TRACKER_BUILD)/synth.o $(TRACKER_BUILD)/osc.o -o $(TRACKER_BUILD)/tests
 	./$(TRACKER_BUILD)/tests

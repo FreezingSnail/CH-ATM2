@@ -1,16 +1,16 @@
 /*
- * NativeVerifier.h - paired host playback comparison with the actual AtmFx
- * mixer + stub oscillator. Works against either shared AtmFx or Coreward's
+ * NativeVerifier.h - paired host playback comparison with the actual CHAtm
+ * mixer + stub oscillator. Works against either shared CHAtm or Coreward's
  * vendored player objects (same ABI, separate builds).
  */
-#ifndef ATMFX_TRACKER_NATIVE_VERIFIER_H
-#define ATMFX_TRACKER_NATIVE_VERIFIER_H
+#ifndef CHATM_TRACKER_NATIVE_VERIFIER_H
+#define CHATM_TRACKER_NATIVE_VERIFIER_H
 
 #include <cstddef>
 #include <cstdint>
 #include <string>
 
-namespace atmfx::tracker {
+namespace chatm::tracker {
 
 struct MixerVerifyResult {
     bool ok = false;
@@ -27,6 +27,6 @@ MixerVerifyResult verifyMixerPair(const std::string &name, const uint8_t *origin
                                   size_t original_len, const uint8_t *candidate,
                                   size_t candidate_len, uint64_t frames);
 
-}  // namespace atmfx::tracker
+}  // namespace chatm::tracker
 
-#endif  // ATMFX_TRACKER_NATIVE_VERIFIER_H
+#endif  // CHATM_TRACKER_NATIVE_VERIFIER_H

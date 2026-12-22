@@ -2,8 +2,7 @@
 
 Date: 2026-11-30. Wave 6 of the AtmFx port (`../../docs/atmfx-port.md` in the
 CHGame workspace): the demo gains an SD-card jukebox beside the committed flash
-table. The library side is `../AtmFx/output-wave6.md` in the CHGame
-workspace.
+table. See the [library guide](../CHAtm/README.md) for current usage.
 
 ## Files
 

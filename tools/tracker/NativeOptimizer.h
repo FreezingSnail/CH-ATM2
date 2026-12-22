@@ -3,11 +3,11 @@
  *
  * C++17, no Arduino/device headers, no heap retained from callers. Reads and
  * writes standard four-channel ATM_SCORE_FMT_FULL (0x03) scores only. The
- * playback verifier is supplied by the caller so AtmFx tests can use the
+ * playback verifier is supplied by the caller so CHAtm tests can use the
  * shared host player and Coreward can use its vendored player copy.
  */
-#ifndef ATMFX_TRACKER_NATIVE_OPTIMIZER_H
-#define ATMFX_TRACKER_NATIVE_OPTIMIZER_H
+#ifndef CHATM_TRACKER_NATIVE_OPTIMIZER_H
+#define CHATM_TRACKER_NATIVE_OPTIMIZER_H
 
 #include <cstddef>
 #include <cstdint>
@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace atmfx::tracker {
+namespace chatm::tracker {
 
 struct ScoreCommand {
     uint8_t id = 0;
@@ -152,6 +152,6 @@ struct BatchResult {
 BatchResult finalizeNativeBatch(const std::vector<BatchInput> &inputs,
                                 const FinalizeOptions &options = {});
 
-}  // namespace atmfx::tracker
+}  // namespace chatm::tracker
 
-#endif  // ATMFX_TRACKER_NATIVE_OPTIMIZER_H
+#endif  // CHATM_TRACKER_NATIVE_OPTIMIZER_H

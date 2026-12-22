@@ -1,8 +1,8 @@
 // Host tests for the pure rules. Run with `make test`.
 //
 // The wave 0/2 spike's mixer/progression tests are gone with the spike code:
-// the mixer now lives in the AtmFx library and is tested there
-// (AtmFx/tst/main.cpp, `make test`). What is left is this demo's own rules —
+// the mixer now lives in the CHAtm library and is tested there
+// (CHAtm/tst/main.cpp, `make test`). What is left is this demo's own rules —
 // the player state machine, song selection and auto-advance, the level mapping
 // and the retained template spark regression — plus the committed song table,
 // whose streams must stay decodable inside the 64-byte ring.
@@ -301,7 +301,7 @@ static void testBars() {
 
 // --- song table and stream framing -----------------------------------------
 
-// ATM_FX_COMPACT_RING in AtmFx/src/atmfx/atmfx_config.h. A record longer
+// ATM_COMPACT_RING in CHAtm/src/chatm/chatm_config.h. A record longer
 // than the ring is rejected at runtime (error 2), so every committed stream is
 // walked here and must fit.
 static constexpr uint32_t RING = 64;
@@ -376,7 +376,7 @@ static void testSongs() {
     CHECK(SONG_COUNT >= 2);
     CHECK(SONG_COUNT == (uint32_t)(sizeof SONGS / sizeof SONGS[0]));
 
-    // src/songs.h is generated from the sorted src/songs/*.json list:
+    // ch-atm/src/songs.h is generated from the sorted ch-atm/src/songs/*.json list:
     // chordloop (the 0xC1 loop) first, one_shot (finite) second.
     CHECK(std::strcmp(SONGS[0].name, "CHORDLOOP") == 0);
     CHECK(std::strcmp(SONGS[1].name, "ONE SHOT") == 0);
@@ -402,7 +402,7 @@ static void testSongs() {
         CHECK(walkStream(SONGS[i].data, SONGS[i].len, RING));
         // A loop song is exported by `make songs --streaming-loops`; its
         // region is far larger than the ring, which is why the decoder needs
-        // the streaming path (ATM_FX_COMPACT_LOOP_STREAMING).
+        // the streaming path (ATM_COMPACT_LOOP_STREAMING).
         if (game::isLoop(SONGS[i].data)) {
             const uint32_t rel = (uint32_t)SONGS[i].data[1] | ((uint32_t)SONGS[i].data[2] << 8) |
                                  ((uint32_t)SONGS[i].data[3] << 16);

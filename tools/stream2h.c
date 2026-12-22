@@ -1,4 +1,4 @@
-// stream2h - wrap a compact FX stream (stream.bin) in a C header.
+// stream2h - wrap a compact stream (stream.bin) in a C header.
 //
 // Usage:  stream2h SYMBOL STREAM.BIN > HEADER.H
 //
@@ -14,8 +14,8 @@
 // step `make songs` compiles it with the host compiler.
 //
 // Exit status: 0 on success, 1 on a usage/IO/validation error. The input must
-// be a compact FX stream: at least 2 bytes and a 0xC0 (finite) or 0xC1 (loop)
-// magic, the same check `atmfx::playFlash()` makes at runtime.
+// be a compact stream: at least 2 bytes and a 0xC0 (finite) or 0xC1 (loop)
+// magic, the same check `chatm::playFlash()` makes at runtime.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
         return 1;
 
     if (len < 2) {
-        fprintf(stderr, "stream2h: %s: %zu byte(s); an FX stream needs at least 2\n", argv[2], len);
+        fprintf(stderr, "stream2h: %s: %zu byte(s); a compact stream needs at least 2\n", argv[2], len);
         free(data);
         return 1;
     }

@@ -1,5 +1,5 @@
 // Host-only native tracker optimizer tests. Framework-free C++17; run by
-// `make test` (in addition to the existing AtmFx core tests).
+// `make test` (in addition to the existing CHAtm core tests).
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -10,7 +10,7 @@
 #include "NativeVerifier.h"
 #include "atm_cmd_constants.h"
 
-using namespace atmfx::tracker;
+using namespace chatm::tracker;
 
 namespace {
 

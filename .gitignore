@@ -4,3 +4,6 @@ dist/
 *.sav
 *.wav
 .DS_Store
+
+# Local run reports
+output*.md

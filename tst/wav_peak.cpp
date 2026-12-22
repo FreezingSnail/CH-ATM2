@@ -9,7 +9,7 @@
 //
 // TONE (Hz, optional) adds a Goertzel amplitude at that frequency over the
 // same window and filtered signal. Filter first (LP=2000): it is how the note
-// pitch of a device binary is checked against AtmFx's note table, e.g. note 25
+// pitch of a device binary is checked against CHAtm's note table, e.g. note 25
 // = 261.6 Hz, note 13 = 130.8 Hz.
 
 #include <cmath>

@@ -5,14 +5,14 @@
 #include <string>
 #include <vector>
 
-#include "AtmFx.h"
+#include "CHAtm.h"
 #include "atm_synth.h"
 #include "mixer.h"
 #include "stub_osc.h"
 
 extern "C" struct atm_channel_state channels[OSC_CH_COUNT];
 
-namespace atmfx::tracker {
+namespace chatm::tracker {
 namespace {
 
 struct FrameTrace {
@@ -38,7 +38,7 @@ void resetPlayerState() {
 RunResult renderScore(const uint8_t *score, size_t len, uint64_t frames) {
     RunResult run;
     resetPlayerState();
-    run.started = atmfx_play_tracker(score, uint32_t(len)) != 0;
+    run.started = chatm_play_tracker(score, uint32_t(len)) != 0;
     run.frames.resize(size_t(frames));
     auto *params = osc_stub_params();
     auto *acc = osc_stub_phase_acc();
@@ -46,12 +46,12 @@ RunResult renderScore(const uint8_t *score, size_t len, uint64_t frames) {
         FrameTrace &trace = run.frames[size_t(f)];
         for (int i = 0; i < OSC_ISR_PRESCALER_DIV; ++i) {
             osc_stub_step_samples(1);
-            int sample = int(atmfx_mix_sample(params, acc)) - 512;
+            int sample = int(chatm_mix_sample(params, acc)) - 512;
             trace.samples[i] = int16_t(sample);
         }
         for (int ch = 0; ch < 4; ++ch) trace.volumes[ch] = params[ch].vol;
         trace.cue = atm_synth_get_cue();
-        trace.active = atmfx_is_active();
+        trace.active = chatm_is_active();
         trace.error = atmlib_state.error;
         trace.tick_rate = atmlib_state.tick_rate;
     }
@@ -131,4 +131,4 @@ MixerVerifyResult verifyMixerPair(const std::string &name, const uint8_t *origin
     return result;
 }
 
-}  // namespace atmfx::tracker
+}  // namespace chatm::tracker

@@ -1,8 +1,8 @@
-ch-atm-fx — CHGame demo for AtmFx
+ch-atm — CHGame demo for CHAtm
 =================================
 
-This demo uses the bundled AtmFx library (`AtmFx/` in this repository), a
-CHGame port of ATMlib2FX. The music engine, compact FX stream format and song
+This demo uses the bundled CHAtm library (`CHAtm/` in this repository), a
+CHGame port of ATMlib2FX. The music engine, compact stream format and song
 tooling come from ATMlib2FX (v1.2.4, upstream commit 8074e8b).
 
 Acknowledgements
@@ -23,7 +23,7 @@ Upstream ATMlib2FX copyright holders (see LICENSE):
   Copyright (c) 2016, Davey Taylor
   Copyright (c) 2016, Joeri Gantois
 
-The AtmFx CHGame port retains the upstream BSD-3-Clause terms and file-level
+The CHAtm CHGame port retains the upstream BSD-3-Clause terms and file-level
 provenance; its compiled output is linked into the firmware produced by this
 sketch. The upstream BSD-3-Clause license is reproduced in LICENSE and covers
 this repository's derivative work.
@@ -34,7 +34,7 @@ CHGame handheld platform and board libraries:
 Headless verification uses joyrider3774's CHGame emulator:
   https://github.com/joyrider3774/chgame_emulator
 
-Demo scope: the sketch (ch-atm-fx.ino), rules and rendering (src/game.hpp,
+Demo scope: the sketch (ch-atm.ino), rules and rendering (src/game.hpp,
 src/render.hpp), song pipeline tool (tools/stream2h.c), tests (tst/) and the
 two original song scores (src/songs/*.json) were written for the CHGame
 project in November 2026. The generated song table (src/songs.h) is produced

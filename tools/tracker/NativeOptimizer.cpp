@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace atmfx::tracker {
+namespace chatm::tracker {
 namespace {
 
 constexpr uint8_t ID_PATTERN_END = 0x61;      // 97
@@ -1525,4 +1525,4 @@ BatchResult finalizeNativeBatch(const std::vector<BatchInput> &inputs,
     return batch;
 }
 
-}  // namespace atmfx::tracker
+}  // namespace chatm::tracker
